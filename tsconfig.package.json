@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist",
+    "incremental": false
+  },
+  "include": [
+    "src/index.ts",
+    "src/EdiflixLandingTemplate.tsx",
+    "src/templates/Modern/**/*",
+    "src/templates/ClassicView/**/*",
+    "src/templates/Natural/**/*",
+    "src/components/beatsbud/**/*",
+    "src/components/Hi.tsx",
+    "src/components/ui/button.tsx",
+    "src/lib/utils.ts",
+    "src/utils/**/*"
+  ],
+  "exclude": [
+    "src/components/ui/sidebar.tsx",
+    "src/app/**/*"
+  ]
+}
