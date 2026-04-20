@@ -1,10 +1,10 @@
 import React from 'react';
 import { EditorProvider } from './context/EditorContext';
-import { ModernTemplate } from './templates/Modern/Template';
+import { ModernTemplate } from './templates/modern/Template';
 import { ClassicTemplate } from './templates/ClassicView/Template';
 import { NaturalTemplate } from './templates/Natural/Template';
 
-import { ModernTemplateSchemaType } from './templates/Modern/schema';
+import { ModernTemplateSchemaType } from './templates/modern/schema';
 import { ClassicViewSchemaType } from './templates/ClassicView/schema';
 import { NaturalTemplateSchemaType } from './templates/Natural/schema';
 

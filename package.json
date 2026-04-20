@@ -8,13 +8,13 @@
     "dist"
   ],
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
+    "dev": "next dev dev --turbopack",
+    "build": "next build dev",
     "build:lib": "tsup",
-    "build:css": "tailwindcss -i ./src/app/globals.css -o ./dist/styles.css --minify",
+    "build:css": "tailwindcss -i ./dev/src/globals.css -o ./dist/styles.css --minify",
     "build:package": "npm run build:lib && npm run build:css",
     "env": "node src/scripts/env-manager.cjs",
-    "start": "next start",
+    "start": "next start dev",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {

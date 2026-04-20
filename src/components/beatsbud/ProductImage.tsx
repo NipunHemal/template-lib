@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ModernProductSchemaType } from "../../templates/Modern/schema";
+import { ModernProductSchemaType } from "../../templates/modern/schema";
 
 interface ProductImageProps {
     data: ModernProductSchemaType;

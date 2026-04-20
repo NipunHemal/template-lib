@@ -8,46 +8,75 @@ Welcome to the documentation for contributing to and maintaining the `ediflix-te
 
 The `ediflix-template` codebase serves a dual purpose:
 
-1. **A standard Next.js application** (`src/app/page.tsx`) for local testing, development, and viewing templates in real-time.
-2. **An npm package library** compiled via `tsup` and `tailwindcss` which exports a single, unified Wrapper Component (`EdiflixLandingTemplate`) alongside the templates, context providers, and schemas.
+1. **An npm package library** under `src/` (compiled via `tsup` + `tailwindcss`).
+2. **A Next.js playground app** under `dev/` for local development/testing of templates (not published to npm).
 
 ### Core Structure
 
 ```text
-d:\Temp\surajLanding3.0\tempSurajLandingPage\
-├── src/
-│   ├── app/                    # Next.js App Router for local development/testing
-│   ├── components/             # Reusable UI components
-│   ├── context/
-│   │   └── EditorContext.tsx   # React Context governing global edit state and onSave
-│   ├── templates/              # Directory containing all landing page UI templates
-│   │   ├── ClassicView/
-│   │   ├── Modern/
-│   │   └── Natural/
-│   ├── EdiflixLandingTemplate.tsx  # The main unified exporting Switch component
-│   └── index.ts                 # The primary entry point for the npm package
-├── tsup.config.ts              # Configuration for compiling TypeScript to JS/ESM
-├── tsconfig.package.json       # Strict TS config used exclusively for the npm build
-└── package.json                # Defines package scripts, dependencies, and versions
+.
+├── dev/                          # Next.js playground (local only)
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx
+│   │   ├── globals.css
+│   │   └── templates.ts          # selects template via NEXT_PUBLIC_TEMPLATE_ID
+│   ├── next.config.ts
+│   ├── postcss.config.mjs
+│   ├── tailwind.config.ts
+│   └── tsconfig.json
+├── src/                          # NPM library source
+│   ├── core/                     # inline editor runtime (public)
+│   ├── context/                  # backward-compat exports (public)
+│   ├── components/               # shared UI/template components
+│   ├── templates/                # template modules + registry
+│   │   ├── registry.ts
+│   │   ├── types.ts
+│   │   └── new-landing/
+│   ├── EdiflixLandingTemplate.tsx # backward-compat wrapper API
+│   └── index.ts                  # library entrypoint
+├── tsup.config.ts
+├── tsconfig.package.json
+└── package.json
 ```
 
-### The Inline Editing System (`EditorContext.tsx`)
+### The Inline Editing System (Editor runtime)
 
-The inline editing magic is managed globally by the `EditorProvider`.
+The inline editing magic is managed globally by the `EditorProvider` in `src/core/EditorProvider.tsx`.
 
-- **Text Elements:** To make text editable, we use HTML's native `contentEditable` behavior conditionally via `data-editable={isEditable}`. We also apply `suppressContentEditableWarning={true}`. When a user unfocuses a block of text, an `onBlur` event fires, which captures the `innerText` and sends it to the component's state, updating the JSON data object.
-- **Images:** Image editing is handled via `onClick` events. When an image is clicked while `isEditable` is true, the browser's native File Selector (`<input type="file" />`) is programmatically triggered. The selected file is read via `FileReader` as a Base64 data URL and replaces the image `src`.
-- When changes occur, the template wrapper updates its local state and syncs with `EditorContext`, eventually triggering the `onSave` callback provided by the consuming developer.
+For backward compatibility, `src/context/EditorContext.tsx` re-exports the same provider/hook types.
+
+- **Editable markers:** The runtime looks for elements with `data-editable`, `data-field`, and (for images) `data-type="image"`.
+- **Text elements:** When edit mode is enabled, the runtime sets `contentEditable` and captures updates on blur.
+- **Images:** Clicking an editable image triggers a file picker; the file is read as a Base64 data URL and stored in the editor state.
+- **Saving:** Templates can register a save handler via `setOnSave`, and consumers can pass an `onSave` callback to the playground or wrapper.
+
+Tip: for new templates, prefer using the shared `Editable` component from `src/core/Editable.tsx` instead of manually wiring attributes.
 
 ---
 
 ## 2. Managing and Adding Templates
 
-All templates follow a strict structural pattern. If you want to add a new template (e.g., `CorporateView`), follow these exact steps:
+All templates follow a strict structural pattern. If you want to add a new template (e.g., `corporate`), follow these exact steps.
 
 ### Step 1: Create the Directory Structure
 
-Create a new folder: `src/templates/CorporateView/`.
+Create a new folder: `src/templates/corporate/`.
+
+Recommended structure:
+
+```text
+src/templates/corporate/
+  ├── template.ts
+  ├── theme.ts
+  ├── schema.ts
+  ├── defaultData.ts
+  ├── components/
+  │   ├── Hero.tsx
+  │   └── Features.tsx
+  └── index.ts
+```
 
 ### Step 2: Define the Schema (`schema.ts`)
 
@@ -55,6 +84,7 @@ Define the expected JSON structure using `zod`. This ensures type safety for the
 
 ```typescript
 import { z } from "zod";
+
 export const CorporateSchema = z.object({
   hero: z.object({
     title: z.string(),
@@ -69,51 +99,61 @@ export type CorporateSchemaType = z.infer<typeof CorporateSchema>;
 Create fallback placeholder content matching your schema.
 
 ```typescript
-import { CorporateSchemaType } from "./schema";
-export const defaultCorporateData: CorporateSchemaType = {
+import type { CorporateSchemaType } from "./schema";
+
+export const defaultData: CorporateSchemaType = {
   hero: { title: "Welcome", description: "Hello world" },
 };
 ```
 
-### Step 4: Build the User Interface (`CorporateView.tsx`)
+### Step 4: Build the UI components (`components/*`)
 
 Build the visual layout using Tailwind CSS.
-Expose an `onUpdate` prop to bubble up data edits. Connect every editable `div`, `h1`, `p`, or `img` to the `onUpdate` function.
+Prefer the shared `Editable` component to mark editable fields.
+
+Example (using `Editable`):
 
 ```tsx
-<h1
-  data-editable={isEditable}
-  data-field="hero-title"
-  suppressContentEditableWarning={true}
-  onBlur={(e) => onUpdate("hero", "title", e.currentTarget.innerText)}
->
-  {data.hero.title}
-</h1>
+import { Editable } from "../../core";
+
+export function Hero({ data }: { data: { title: string } }) {
+  return <Editable as="h1" field="hero.title">{data.title}</Editable>;
+}
 ```
 
-### Step 5: Build the State Wrapper (`Template.tsx`)
+### Step 5: Build the template entry (`template.ts`)
 
-Create a wrapper that manages `useState` for the data, deep-merges the incoming data with the default data, and passes the `handleUpdate` function down to the view.
+Create the exported template component. It should:
+
+- Merge `data` with `defaultData`
+- Render your components
+- Wire edit mode via `useEditor()` (`setIsEditable`, `setOnSave`) if needed
 
 ### Step 6: Export the Template
 
-1. Create `src/templates/CorporateView/index.ts` and `export * from './Template'`, `schema`, etc.
-2. Update `src/index.ts` to export your new Schema and Wrapper.
-3. **Crucial:** Update `src/EdiflixLandingTemplate.tsx`:
-   - Add `'CorporateView'` to the `TemplateType` union.
-   - Adjust the `switch(template)` statement to import and render `<CorporateTemplate />`.
+1. Create `src/templates/corporate/index.ts` and export `template`, `schema`, `defaultData`, etc.
+2. Register it in `src/templates/registry.ts` so the playground `Renderer` can find it.
+3. Optionally re-export it from `src/templates/index.ts` or `src/index.ts` if you want it as a public API.
 
-### Step 7: Update Build Configuration
+Example `src/templates/registry.ts` entry:
 
-Open `tsconfig.package.json` and append the new directory to the `include` array so `tsup` knows to compile it:
+```ts
+import { CorporateTemplate } from "./corporate/template";
 
-```json
-"include": [
-  "src/index.ts",
-  "src/EdiflixLandingTemplate.tsx",
-  "src/templates/CorporateView/**/*"
-]
+export const templates = [
+  // ...other templates
+  { id: "corporate", label: "Corporate", Template: CorporateTemplate },
+];
 ```
+
+Note: `EdiflixLandingTemplate.tsx` is a backward-compat wrapper that uses the older `template="Modern" | "ClassicView" | "Natural"` API. New templates should be added to the registry + `Renderer` flow; only update `EdiflixLandingTemplate.tsx` if you need that older API.
+
+### Step 7: Build behavior (important)
+
+The published build is generated from `src/index.ts` using `tsup`.
+
+- If your template is registered and reachable from exports/imports, it will be included automatically.
+- If you add files that aren’t referenced from the entry graph, you may need to adjust `tsconfig.package.json` `include` to generate `.d.ts` for them.
 
 ---
 
@@ -125,23 +165,25 @@ To test the application and view components while developing:
 npm run dev
 ```
 
-This starts the Next.js development server at `http://localhost:3000`.
-To test a specific template, simply open `src/app/page.tsx` and change the `template` prop.
+This starts the Next.js playground app (under `dev/`).
 
-```tsx
-import { EdiflixLandingTemplate } from "@/index";
+It usually runs at `http://localhost:3000`, but if that port is busy, Next will choose another port (e.g. `3001`).
 
-export default function LandingPage() {
-  return (
-    <EdiflixLandingTemplate
-      template="Natural" // Change this to inspect different templates
-      data={undefined}
-      isEditable={true}
-      onSave={(data) => console.log("Saved:", data)}
-    />
-  );
-}
+### Selecting a template
+
+The playground selects a template by `NEXT_PUBLIC_TEMPLATE_ID` (default is `new-landing`).
+
+PowerShell examples:
+
+```powershell
+$env:NEXT_PUBLIC_TEMPLATE_ID='new-landing'; npm run dev
+$env:NEXT_PUBLIC_TEMPLATE_ID='modern'; npm run dev
+$env:NEXT_PUBLIC_TEMPLATE_ID='classic'; npm run dev
 ```
+
+The selection logic is in `dev/src/templates.ts`.
+
+The playground page is `dev/src/app/page.tsx` and uses the `Renderer` to load templates from the registry.
 
 ---
 
@@ -157,8 +199,8 @@ npm run build:package
 
 Under the hood, this executes two separate scripts:
 
-1. **`npm run build:lib`**: Uses `tsup` with the `tsconfig.package.json` configuration to compile the typescript files specified in the `include` array into the `dist/` output folder. It creates `.js` (CommonJS), `.mjs` (ES Modules), and `.d.ts` (Type Definitions).
-2. **`npm run build:css`**: Uses the Tailwind CLI to parse all `.tsx` files in the `content` array (inside `tailwind.config.ts`) and compiles a highly minified single sheet of CSS (`dist/styles.css`).
+1. **`npm run build:lib`**: Uses `tsup` (entry `src/index.ts`) to produce `.js` (CJS), `.mjs` (ESM), and `.d.ts` type definitions in `dist/`.
+2. **`npm run build:css`**: Builds a minified stylesheet at `dist/styles.css` from `dev/src/globals.css`.
 
 ---
 

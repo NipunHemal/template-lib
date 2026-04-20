@@ -4,7 +4,7 @@ import React from "react";
 import { Button } from "../ui/button";
 import { Play, Star } from "lucide-react";
 import { motion } from "framer-motion";
-import { ModernHeroSchemaType } from "../../templates/Modern/schema";
+import { ModernHeroSchemaType } from "../../templates/modern/schema";
 
 interface HeroProps {
     data: ModernHeroSchemaType;
