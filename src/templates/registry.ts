@@ -1,6 +1,7 @@
 import type { TemplateDefinition, TemplateId } from "./types";
 
 import { NewLandingTemplate } from "./new-landing/template";
+import { AsaEconTemplate } from "./asaEcon/template";
 
 // Adapters around existing templates (keeps behavior while we migrate internals)
 import { ModernTemplate } from "./modern/Template";
@@ -11,6 +12,11 @@ export const templates: TemplateDefinition[] = [
     id: "new-landing",
     label: "New Landing",
     Template: NewLandingTemplate,
+  },
+  {
+    id: "asaEcon",
+    label: "ASA Econ",
+    Template: AsaEconTemplate,
   },
   {
     id: "modern",

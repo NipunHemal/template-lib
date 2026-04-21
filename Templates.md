@@ -25,6 +25,7 @@ Select template by env var:
 
 - PowerShell:
   - `$env:NEXT_PUBLIC_TEMPLATE_ID='new-landing'; npm run dev`
+  - `$env:NEXT_PUBLIC_TEMPLATE_ID='asaEcon'; npm run dev`
   - `$env:NEXT_PUBLIC_TEMPLATE_ID='modern'; npm run dev`
   - `$env:NEXT_PUBLIC_TEMPLATE_ID='classic'; npm run dev`
 
@@ -72,7 +73,31 @@ Editability:
 - Text/images are intended to be marked via `Editable` markers.
 
 
-### 2) Modern
+### 2) ASA Econ
+
+- **Registry id:** `asaEcon`
+- **Label:** ASA Econ
+- **Entry:** `src/templates/asaEcon/template.ts`
+
+Exports (public):
+- `AsaEconTemplate`
+- `AsaEconSchema`, `AsaEconSchemaType`
+- `asaEconDefaultData`
+- `asaEconTheme`, `AsaEconTheme`
+
+Files:
+- `src/templates/asaEcon/template.ts`
+- `src/templates/asaEcon/theme.ts`
+- `src/templates/asaEcon/schema.ts`
+- `src/templates/asaEcon/defaultData.ts`
+- `src/templates/asaEcon/components/*`
+
+Editability:
+- Navbar is intentionally non-editable.
+- All other visible text and images are marked with `Editable`.
+
+
+### 3) Modern
 
 - **Registry id:** `modern`
 - **Label:** Modern
@@ -97,7 +122,7 @@ Editability:
 - It still works with the current editor runtime.
 
 
-### 3) Classic (Adapter)
+### 4) Classic (Adapter)
 
 - **Registry id:** `classic`
 - **Label:** Classic

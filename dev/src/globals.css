@@ -3,3 +3,143 @@
 @tailwind utilities;
 
 /* Keep playground styles minimal; templates own their classes */
+
+/* ------------------------------------------------------------------
+	 ASA Econ template theme (scoped)
+
+	 The source LANDING app uses Tailwind v4 @theme tokens like:
+	 bg-surface, text-navy, text-gold, section-base, heading-xl, etc.
+
+	 This repo uses Tailwind v3, so we provide scoped equivalents under
+	 the `.asa-econ` wrapper to preserve the original classNames without
+	 impacting other templates.
+------------------------------------------------------------------- */
+
+@layer base {
+	.asa-econ {
+		--asa-surface: #ffffff;
+		--asa-surface-muted: #f8fafc;
+		--asa-text-primary: #0f172a;
+		--asa-text-muted: #64748b;
+		--asa-gold: #f3d39a;
+		--asa-navy: #0f172a;
+		--asa-accent: #f97316;
+		--asa-accent-dim: #fff7ed;
+
+		/* Map to shadcn/Tailwind token variables used by existing config */
+		--background: 0 0% 100%;
+		--foreground: 222 47% 11%;
+		--primary: 269 30% 62%;
+		--primary-foreground: 0 0% 100%;
+		--muted: 210 40% 96%;
+		--muted-foreground: 215 16% 47%;
+		--border: 214 32% 91%;
+	}
+}
+
+@layer utilities {
+	.asa-econ .bg-surface {
+		background-color: var(--asa-surface);
+	}
+	.asa-econ .bg-surface-muted {
+		background-color: var(--asa-surface-muted);
+	}
+	.asa-econ .text-navy {
+		color: var(--asa-navy);
+	}
+	.asa-econ .bg-navy {
+		background-color: var(--asa-navy);
+	}
+	.asa-econ .text-gold {
+		color: var(--asa-gold);
+	}
+	.asa-econ .bg-gold {
+		background-color: var(--asa-gold);
+	}
+	.asa-econ .border-gold {
+		border-color: var(--asa-gold);
+	}
+	.asa-econ .focus\:border-gold:focus {
+		border-color: var(--asa-gold);
+	}
+	.asa-econ .text-text-primary {
+		color: var(--asa-text-primary);
+	}
+	.asa-econ .text-text-muted {
+		color: var(--asa-text-muted);
+	}
+	.asa-econ .text-accent {
+		color: var(--asa-accent);
+	}
+	.asa-econ .bg-accent-dim {
+		background-color: var(--asa-accent-dim);
+	}
+	.asa-econ .duration-400 {
+		transition-duration: 400ms;
+	}
+}
+
+@layer components {
+	.asa-econ {
+		background-color: var(--asa-surface);
+		color: var(--asa-text-primary);
+	}
+
+	.asa-econ .section-base {
+		@apply py-24 md:py-32 border-t border-slate-100;
+		background-color: var(--asa-surface);
+	}
+	.asa-econ .section-inner {
+		@apply max-w-7xl mx-auto px-6;
+	}
+
+	.asa-econ .eyebrow-badge {
+		@apply inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border border-slate-200 shadow-sm;
+		background-color: var(--asa-surface-muted);
+		color: var(--asa-text-muted);
+	}
+	.asa-econ .eyebrow-badge-dot {
+		@apply w-2 h-2 rounded-full;
+		background-color: hsl(var(--primary));
+	}
+	.asa-econ .eyebrow-text-accent {
+		@apply text-sm font-bold tracking-widest uppercase;
+		color: var(--asa-accent);
+	}
+
+	.asa-econ .heading-xl {
+		@apply text-4xl lg:text-5xl font-extrabold leading-tight;
+		color: var(--asa-text-primary);
+	}
+	.asa-econ .body-lead {
+		@apply text-lg leading-relaxed;
+		color: var(--asa-text-muted);
+	}
+
+	.asa-econ .instructor-portrait {
+		@apply relative aspect-[4/5] w-full rounded-3xl overflow-hidden shadow-xl shadow-slate-200/60;
+	}
+
+	.asa-econ .skill-card {
+		@apply flex flex-col items-start;
+	}
+	.asa-econ .skill-icon-wrap {
+		@apply w-10 h-10 rounded-full flex items-center justify-center mb-4 transition-colors;
+		background-color: var(--asa-accent-dim);
+	}
+	.asa-econ .skill-icon-wrap:hover {
+		background-color: rgba(249, 115, 22, 0.12);
+	}
+	.asa-econ .skill-icon {
+		@apply w-5 h-5;
+		color: var(--asa-accent);
+	}
+	.asa-econ .skill-title {
+		@apply text-base font-bold mb-2;
+		color: var(--asa-text-primary);
+	}
+	.asa-econ .skill-desc {
+		@apply text-sm leading-relaxed;
+		color: var(--asa-text-muted);
+	}
+}
